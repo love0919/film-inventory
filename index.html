@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>膜料管理 — 凹版印刷</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+  header { background: #1f2937; color: #fff; padding: 20px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 24px; }
+  header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 16px 0; }
+  .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
+  .stat b { display: block; font-size: 24px; margin-top: 4px; }
+  .stat span { color: #6b7280; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .card h2 { margin: 0 0 12px; font-size: 18px; }
+  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  label { display: block; font-size: 13px; color: #374151; }
+  input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+  .full { grid-column: 1 / -1; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; font-size: 14px; }
+  button.secondary { background: #e5e7eb; color: #111; }
+  button.danger { background: #dc2626; }
+  button.small { padding: 4px 10px; font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .toolbar input, .toolbar select { width: auto; flex: 1; min-width: 140px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dcfce7; }
+  .badge.low { background: #fef3c7; }
+  .badge.out { background: #fee2e2; }
+  .muted { color: #6b7280; font-size: 13px; }
+  ul.history { list-style: none; padding: 0; margin: 0; }
+  ul.history li { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } form { grid-template-columns: 1fr; } table { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>膜料管理</h1>
+  <p>凹版印刷用膜料庫存 — 簡單版：只管庫存數量和品項</p>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><span>品項數</span><b id="statItems">0</b></div>
+    <div class="stat"><span>總庫存（卷）</span><b id="statQty">0</b></div>
+    <div class="stat"><span>總長度（m）</span><b id="statMeters">0</b></div>
+    <div class="stat"><span>低庫存</span><b id="statLow">0</b></div>
+    <div class="stat"><span>缺貨</span><b id="statOut">0</b></div>
+  </div>
+
+  <section class="card">
+    <h2>＋ 新增品項</h2>
+    <form id="addForm">
+      <label>品名 *<input name="name" required placeholder="例如：BOPP 透明膜"></label>
+      <label>編號<input name="sku" placeholder="例如：BOPP-20-1000"></label>
+      <label>膜料種類
+        <select name="category">
+          <option value="">未指定</option>
+          <option>BOPP</option><option>PET</option><option>CPP</option><option>PE</option>
+          <option>NY</option><option>鋁箔</option><option>珠光膜</option><option>消光膜</option>
+        </select>
+      </label>
+      <label>厚度（µm）<input name="thicknessUm" type="number" min="0" step="0.1" placeholder="20"></label>
+      <label>寬度（mm）<input name="widthMm" type="number" min="0" step="1" placeholder="1000"></label>
+      <label>每卷長度（m）<input name="rollLengthM" type="number" min="0" step="1" placeholder="4000"></label>
+      <label>數量（卷）<input name="quantity" type="number" min="0" step="1" value="0"></label>
+      <label>低庫存門檻（卷）<input name="lowStockThreshold" type="number" min="0" step="1" value="0"></label>
+      <label>單位<input name="unit" value="卷"></label>
+      <label class="full">備註<textarea name="note" rows="2"></textarea></label>
+      <div class="full"><button type="submit">新增品項</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>庫存總表</h2>
+    <div class="toolbar">
+      <input id="search" placeholder="搜尋品名、編號、種類">
+      <select id="filterCategory"><option value="">全部種類</option></select>
+      <label><input type="checkbox" id="onlyLow"> 只看低庫存 / 缺貨</label>
+    </div>
+    <div style="overflow-x:auto; margin-top:12px;">
+      <table>
+        <thead><tr><th>品項</th><th>規格</th><th>數量</th><th>總長度</th><th>狀態</th><th>操作</th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+    <p class="muted">資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；要共用同一份庫存，請用共用試算表。</p>
+  </section>
+
+  <section class="card">
+    <h2>出入庫紀錄</h2>
+    <ul class="history" id="history"></ul>
+  </section>
+</main>
+<script>
+const KEY = 'film-inventory-v1';
+let state = JSON.parse(localStorage.getItem(KEY) || '{"items":[],"movements":[]}');
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function totalMeters(it){ return (it.rollLengthM || 0) * (it.quantity || 0); }
+function statusOf(it){
+  if (it.quantity <= 0) return ['缺貨','out'];
+  if (it.lowStockThreshold > 0 && it.quantity <= it.lowStockThreshold) return ['低庫存','low'];
+  return ['正常',''];
+}
+function render(){
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const cat = document.getElementById('filterCategory').value;
+  const onlyLow = document.getElementById('onlyLow').checked;
+  const cats = [...new Set(state.items.map(i => i.category).filter(Boolean))];
+  const sel = document.getElementById('filterCategory');
+  sel.innerHTML = '<option value="">全部種類</option>' + cats.map(c => `<option ${c===cat?'selected':''}>${c}</option>`).join('');
+  let items = state.items.filter(it => {
+    if (q && !(it.name+' '+(it.sku||'')+' '+(it.category||'')).toLowerCase().includes(q)) return false;
+    if (cat && it.category !== cat) return false;
+    if (onlyLow && statusOf(it)[0] === '正常') return false;
+    return true;
+  });
+  document.getElementById('statItems').textContent = state.items.length;
+  document.getElementById('statQty').textContent = state.items.reduce((s,i)=>s+i.quantity,0);
+  document.getElementById('statMeters').textContent = state.items.reduce((s,i)=>s+totalMeters(i),0).toLocaleString();
+  document.getElementById('statLow').textContent = state.items.filter(i=>statusOf(i)[0]==='低庫存').length;
+  document.getElementById('statOut').textContent = state.items.filter(i=>statusOf(i)[0]==='缺貨').length;
+  document.getElementById('itemsBody').innerHTML = items.map(it => {
+    const [label, cls] = statusOf(it);
+    const spec = [it.category, it.thicknessUm?it.thicknessUm+'µm':'', it.widthMm?it.widthMm+'mm':'', it.rollLengthM?it.rollLengthM+'m/卷':''].filter(Boolean).join(' · ') || '—';
+    return `<tr>
+      <td><b>${it.name}</b><br><span class="muted">${it.sku||''} ${it.note||''}</span></td>
+      <td>${spec}</td>
+      <td><b>${it.quantity}</b> ${it.unit||'卷'}</td>
+      <td>${totalMeters(it).toLocaleString()} m</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td>
+        <button class="small secondary" onclick="adjust(${it.id},-1)">−1</button>
+        <button class="small secondary" onclick="adjust(${it.id},1)">＋1</button>
+        <button class="small" onclick="adjustPrompt(${it.id})">調整</button>
+        <button class="small danger" onclick="removeItem(${it.id})">刪除</button>
+      </td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">還沒有品項，從上方「新增品項」開始。</td></tr>';
+  document.getElementById('history').innerHTML = state.movements.slice().reverse().map(m =>
+    `<li>${new Date(m.at).toLocaleString('zh-TW')} — ${m.itemName} ${m.delta>0?'入庫':'出庫'} ${Math.abs(m.delta)} 卷，異動後 ${m.quantityAfter} 卷</li>`
+  ).join('') || '<li class="muted">還沒有出入庫紀錄。</li>';
+}
+function adjust(id, delta){
+  const it = state.items.find(i=>i.id===id); if(!it) return;
+  if (it.quantity + delta < 0){ alert('庫存不足：目前只有 ' + it.quantity + ' 卷，無法出庫 ' + Math.abs(delta) + ' 卷。'); return; }
+  it.quantity += delta;
+  state.movements.push({at:new Date().toISOString(), itemId:id, itemName:it.name, delta, quantityAfter:it.quantity});
+  save(); render();
+}
+function adjustPrompt(id){
+  const v = prompt('輸入異動數量，正數是入庫、負數是出庫，例如 10 或 -2：');
+  if (v === null) return;
+  const d = parseInt(v, 10);
+  if (isNaN(d) || d === 0){ alert('請輸入非零整數。'); return; }
+  adjust(id, d);
+}
+function removeItem(id){
+  if (!confirm('確定要刪除這個品項嗎？出入庫紀錄會保留。')) return;
+  state.items = state.items.filter(i=>i.id!==id);
+  save(); render();
+}
+document.getElementById('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const it = {
+    id: Date.now(), name: f.get('name').trim(), sku: (f.get('sku')||'').trim(),
+    category: f.get('category')||'', thicknessUm: parseFloat(f.get('thicknessUm'))||0,
+    widthMm: parseFloat(f.get('widthMm'))||0, rollLengthM: parseFloat(f.get('rollLengthM'))||0,
+    quantity: parseInt(f.get('quantity'),10)||0, lowStockThreshold: parseInt(f.get('lowStockThreshold'),10)||0,
+    unit: f.get('unit')||'卷', note: (f.get('note')||'').trim()
+  };
+  state.items.push(it);
+  if (it.quantity > 0) state.movements.push({at:new Date().toISOString(), itemId:it.id, itemName:it.name, delta:it.quantity, quantityAfter:it.quantity});
+  save(); e.target.reset(); e.target.unit.value='卷'; render();
+});
+['search','filterCategory','onlyLow'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
