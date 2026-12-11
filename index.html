@@ -42,6 +42,7 @@
 <header>
   <h1>膜料管理</h1>
   <p>凹版印刷用膜料庫存 — 簡單版：只管庫存數量和品項</p>
+  <p>共用資料庫：<a href="https://docs.google.com/spreadsheets/d/1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg/edit" style="color:#93c5fd;">開啟共用試算表（Google Sheets）</a></p>
 </header>
 <main>
   <div class="stats">
@@ -88,7 +89,8 @@
         <tbody id="itemsBody"></tbody>
       </table>
     </div>
-    <p class="muted">資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；要共用同一份庫存，請用共用試算表。</p>
+    <p class="muted">共用資料庫是上面連結的 Google 試算表，試算表才是大家共用的同一份庫存。這個網頁目前的資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；點「從共用試算表載入」可以把試算表第 8 列開始的品項讀進來（試算表要先設為「知道連結的人都可以檢視」，不然網頁讀不到）。在網頁上改的數量，還是要回試算表更新，才算真的共用。</p>
+    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表載入</button> <span class="muted" id="sheetStatus"></span></p>
   </section>
 
   <section class="card">
@@ -97,7 +99,38 @@
   </section>
 </main>
 <script>
+const SHEET_ID = '1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg';
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const KEY = 'film-inventory-v1';
+async function loadFromSheet(){
+  const status = document.getElementById('sheetStatus');
+  status.textContent = '載入中…';
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent('庫存總表') + '&range=A8:M57';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const rows = (json.table && json.table.rows) || [];
+    let loaded = 0;
+    rows.forEach(r => {
+      const c = (r.c || []).map(x => x ? x.v : '');
+      const name = c[1]; if (!name) return;
+      const it = {
+        id: Date.now() + loaded, name: String(name), sku: String(c[0]||''),
+        category: String(c[2]||''), thicknessUm: parseFloat(c[3])||0,
+        widthMm: parseFloat(c[4])||0, rollLengthM: parseFloat(c[5])||0,
+        quantity: parseInt(c[7],10)||0, lowStockThreshold: parseInt(c[9],10)||0,
+        unit: String(c[6]||'卷'), note: String(c[11]||'')
+      };
+      if (!state.items.some(x => x.name === it.name && x.sku === it.sku)) { state.items.push(it); loaded++; }
+    });
+    save(); render();
+    status.textContent = loaded ? '已從試算表載入 ' + loaded + ' 筆品項。' : '試算表裡沒有可載入的品項，或品項已在清單裡。';
+  } catch (e) {
+    status.textContent = '讀不到試算表：請先把試算表設為「知道連結的人都可以檢視」，或直接在試算表裡編輯。';
+  }
+}
 let state = JSON.parse(localStorage.getItem(KEY) || '{"items":[],"movements":[]}');
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 function totalMeters(it){ return (it.rollLengthM || 0) * (it.quantity || 0); }
