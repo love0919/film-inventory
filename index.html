@@ -89,8 +89,8 @@
         <tbody id="itemsBody"></tbody>
       </table>
     </div>
-    <p class="muted">共用資料庫是上面連結的 Google 試算表，試算表才是大家共用的同一份庫存。這個網頁目前的資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；點「從共用試算表載入」可以把試算表第 8 列開始的品項讀進來（試算表要先設為「知道連結的人都可以檢視」，不然網頁讀不到）。在網頁上改的數量，還是要回試算表更新，才算真的共用。</p>
-    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表載入</button> <span class="muted" id="sheetStatus"></span></p>
+    <p class="muted">共用資料庫是上面連結的 Google 試算表，試算表才是大家共用的同一份庫存。這個網頁目前的資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；點「從共用試算表載入」可以把試算表第 8 列開始的品項讀進來（試算表要先設為「知道連結的人都可以檢視」，不然網頁讀不到）。注意：在網頁上新增或改的數量，不會自動寫回試算表，只會存在這台裝置的瀏覽器裡。要寫進共用試算表，請點「匯出 CSV」，把檔案傳給奶茶幫你寫入，或直接在試算表裡再填一次。</p>
+    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表載入</button> <button class="secondary" onclick="exportCSV()">匯出 CSV（貼到試算表用）</button> <span class="muted" id="sheetStatus"></span></p>
   </section>
 
   <section class="card">
@@ -102,6 +102,16 @@
 const SHEET_ID = '1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const KEY = 'film-inventory-v1';
+function exportCSV(){
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['編號','品名／膜料名稱','膜料種類','厚度 (µm)','寬度 (mm)','每卷長度 (m)','單位','目前庫存 (卷)','','低庫存門檻 (卷)','','備註','最後更新'].map(q).join(',')];
+  state.items.forEach(it => {
+    lines.push([it.sku, it.name, it.category, it.thicknessUm, it.widthMm, it.rollLengthM, it.unit, it.quantity, '', it.lowStockThreshold, '', it.note, new Date().toISOString().slice(0,10)].map(q).join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'film-inventory.csv'; a.click(); URL.revokeObjectURL(a.href);
+  document.getElementById('sheetStatus').textContent = '已匯出 ' + state.items.length + ' 筆。把 CSV 檔案傳給奶茶，或在試算表「庫存總表」第 8 列開始貼上，我就幫你寫進試算表。';
+}
 async function loadFromSheet(){
   const status = document.getElementById('sheetStatus');
   status.textContent = '載入中…';
