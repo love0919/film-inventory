@@ -61,6 +61,17 @@
   form input, form textarea { width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; }
   .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 12px; }
   .type-grid button { padding: 12px 4px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; margin-bottom: 10px; }
+  .step-tab { padding: 11px 4px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; font-size: 14px; color: #64748b; }
+  .step-tab.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 700; }
+  .step-tab.done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .add-step { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+  .add-step.active { display: block; }
+  .add-step label { margin-bottom: 8px; }
+  .add-step .type-grid { margin-bottom: 8px; }
+  .wizard-nav { display: flex; gap: 8px; flex: none; padding-top: 10px; border-top: 1px solid #e2e8f0; margin-top: auto; }
+  .wizard-nav .btn { padding: 14px; font-size: 16px; }
+  .summary { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 700; margin-bottom: 12px; }
   .type-grid button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .stepper { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
@@ -122,39 +133,57 @@
 
   <!-- 新增 -->
   <section class="view" id="view-add">
-    <div class="scroll">
-      <div class="card">
-        <h2>＋ 新增品項</h2>
-        <form id="addForm">
-          <label>膜料種類（點一下選）</label>
-          <div class="type-grid" id="typeGrid"></div>
-          <input type="hidden" name="category" id="categoryInput" value="">
-          <label>厚度（µm，點一下選）</label>
-          <div class="type-grid" id="thickGrid" style="grid-template-columns:repeat(4,1fr)"></div>
-          <input type="hidden" name="thicknessUm" id="thicknessInput" value="">
-          <label>寬度（mm，先點範圍，再點寬度）</label>
-          <div class="type-grid" id="widthGroupGrid" style="grid-template-columns:repeat(3,1fr)"></div>
-          <div class="type-grid" id="widthGrid" style="grid-template-columns:repeat(4,1fr);display:none"></div>
-          <input type="hidden" name="widthMm" id="widthInput" value="">
-          <label>每卷長度（m，點一下選）</label>
-          <div class="type-grid" id="lengthGrid" style="grid-template-columns:repeat(3,1fr)"></div>
-          <input type="hidden" name="rollLengthM" id="lengthInput" value="">
-          <label id="lengthOtherLabel" style="display:none">其他長度（m）<input id="lengthOther" type="number" min="0" step="1" placeholder="例如：8000"></label>
+    <div class="steps" id="addSteps">
+      <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">① 廠商·種類</button>
+      <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">② 規格</button>
+      <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">③ 數量·確認</button>
+    </div>
+    <div class="card" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">
+      <form id="addForm" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="add-step active" data-step="1">
           <label>廠商（點一下選）</label>
           <div class="type-grid" id="vendorGrid" style="grid-template-columns:repeat(3,1fr)"></div>
           <input type="hidden" name="vendor" id="vendorInput" value="">
+          <label>膜料種類（點一下選）</label>
+          <div class="type-grid" id="typeGrid" style="grid-template-columns:repeat(5,1fr)"></div>
+          <input type="hidden" name="category" id="categoryInput" value="">
+        </div>
+        <div class="add-step" data-step="2">
+          <label>厚度 µm</label>
+          <div class="type-grid" id="thickGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+          <input type="hidden" name="thicknessUm" id="thicknessInput" value="">
+          <label>寬度 mm（先點範圍）</label>
+          <div class="type-grid" id="widthGroupGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+          <div class="type-grid" id="widthGrid" style="grid-template-columns:repeat(4,1fr);display:none"></div>
+          <input type="hidden" name="widthMm" id="widthInput" value="">
+          <label>每卷長度 m</label>
+          <div class="type-grid" id="lengthGrid" style="grid-template-columns:repeat(5,1fr)"></div>
+          <input type="hidden" name="rollLengthM" id="lengthInput" value="">
+          <label id="lengthOtherLabel" style="display:none">其他長度（m）<input id="lengthOther" type="number" min="0" step="1" placeholder="例如：8000"></label>
           <input type="hidden" name="unit" value="卷">
+        </div>
+        <div class="add-step" data-step="3">
+          <div class="summary" id="addSummary">請先完成前面兩步</div>
           <label>數量（卷）</label>
           <div class="stepper">
             <button type="button" class="step minus" onclick="formQty(-1)">−</button>
             <b><span id="formQtyVal">0</span> 卷</b>
             <button type="button" class="step plus" onclick="formQty(1)">＋</button>
           </div>
+          <div class="amt-grid" style="margin:10px 0 0">
+            <button type="button" onclick="formQtySet(5)">＋5</button>
+            <button type="button" onclick="formQtySet(10)">＋10</button>
+            <button type="button" onclick="formQtySet(20)">＋20</button>
+          </div>
           <input type="hidden" name="quantity" id="quantityInput" value="0">
           <label>備註<textarea name="note" rows="2" placeholder="選填"></textarea></label>
           <button class="submit" type="submit">✓ 加入庫存</button>
-        </form>
-      </div>
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" id="prevBtn" style="visibility:hidden" onclick="goStep(addStep-1)">← 上一步</button>
+          <button type="button" class="btn primary" id="nextBtn" onclick="nextStep()">下一步 →</button>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -340,9 +369,9 @@ function setFilter(mode){ filterMode = mode; render(); }
 function setHistFilter(mode, btn){ histFilter = mode; document.querySelectorAll('#histChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); render(); }
 function setCat(cat){ catFilter = cat; render(); }
 function formQty(d){ formQtyVal = Math.max(0, formQtyVal + d); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
-function selectType(t, btn){ selType = t; saveLastSpec(); document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-function selectThick(v, btn){ selThick = v; saveLastSpec(); document.getElementById('thicknessInput').value = v; document.querySelectorAll('#thickGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-function selectWidth(v, btn){ selWidth = v; saveLastSpec(); document.getElementById('widthInput').value = v; document.querySelectorAll('#widthGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectType(t, btn){ selType = t; saveLastSpec(); document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
+function selectThick(v, btn){ selThick = v; saveLastSpec(); document.getElementById('thicknessInput').value = v; document.querySelectorAll('#thickGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
+function selectWidth(v, btn){ selWidth = v; saveLastSpec(); document.getElementById('widthInput').value = v; document.querySelectorAll('#widthGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
 function selectWidthGroup(i, btn){
   const g = WIDTH_GROUPS[i];
   if (selWidthGroup === i) { selWidthGroup = null; document.getElementById('widthGrid').style.display = 'none'; document.querySelectorAll('#widthGroupGrid button').forEach(b => b.classList.remove('active')); return; }
@@ -360,8 +389,40 @@ function selectLength(v, btn){
   document.getElementById('lengthOtherLabel').style.display = other ? 'block' : 'none';
   document.getElementById('lengthInput').value = other ? '' : v;
   if (!other) document.getElementById('lengthOther').value = '';
+  updateStepTabs();
 }
-function selectVendor(v, btn){ selVendor = v; saveLastSpec(); document.getElementById('vendorInput').value = v; document.querySelectorAll('#vendorGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectVendor(v, btn){ selVendor = v; saveLastSpec(); document.getElementById('vendorInput').value = v; document.querySelectorAll('#vendorGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
+let addStep = 1;
+function updateStepTabs(){
+  document.querySelectorAll('.step-tab').forEach(t => {
+    const n = Number(t.dataset.step);
+    t.classList.toggle('active', n === addStep);
+    const done = (n === 1 && selVendor && selType) || (n === 2 && selThick && selWidth && (parseFloat(document.getElementById('lengthInput').value) || 0));
+    t.classList.toggle('done', done && n !== addStep);
+  });
+  document.getElementById('prevBtn').style.visibility = addStep === 1 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').style.display = addStep === 3 ? 'none' : 'block';
+  if (addStep === 3) updateSummary();
+}
+function updateSummary(){
+  const lengthVal = parseFloat(document.getElementById('lengthInput').value) || 0;
+  document.getElementById('addSummary').textContent = (selVendor && selType && selThick && selWidth && lengthVal)
+    ? '廠商：' + selVendor + '　' + selType + ' ' + selThick + 'µm ' + selWidth + 'mm ' + lengthVal + 'm'
+    : '請先完成前面兩步：廠商、種類、厚度、寬度、長度都要選。';
+}
+function goStep(n){
+  if (n === 2 && !(selVendor && selType)){ toast('請先選廠商和膜料種類'); return; }
+  if (n === 3 && !(selThick && selWidth && (parseFloat(document.getElementById('lengthInput').value) || 0))){ toast('請先選厚度、寬度、長度'); return; }
+  addStep = Math.max(1, Math.min(3, n));
+  document.querySelectorAll('.add-step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === addStep));
+  updateStepTabs();
+}
+function nextStep(){
+  if (addStep === 1 && !(selVendor && selType)){ toast('請先選廠商和膜料種類'); return; }
+  if (addStep === 2 && !(selThick && selWidth && (parseFloat(document.getElementById('lengthInput').value) || 0))){ toast('請先選厚度、寬度、長度'); return; }
+  goStep(addStep + 1);
+}
+function formQtySet(n){ formQtyVal = Math.max(0, formQtyVal + n); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
   const cats = [...new Set(state.items.map(i => i.category).filter(Boolean))];
@@ -457,12 +518,16 @@ document.getElementById('addForm').addEventListener('submit', e => {
   save(); saveLastSpec(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0';
   // 記住上次選的種類、厚度、寬度、長度，下次加同一種膜料不用重選
   restoreLastSpec();
+  addStep = 1;
+  document.querySelectorAll('.add-step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === 1));
+  updateStepTabs();
   render();
   toast('已加入 ' + it.name + '，正在同步到試算表');
   switchTab('stock');
 });
 document.getElementById('search').addEventListener('input', render);
 restoreLastSpec();
+updateStepTabs();
 render();
 initSync();
 </script>
