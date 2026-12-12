@@ -89,8 +89,8 @@
         <tbody id="itemsBody"></tbody>
       </table>
     </div>
-    <p class="muted">共用資料庫是上面連結的 Google 試算表，試算表才是大家共用的同一份庫存。這個網頁目前的資料存在你這台裝置的瀏覽器裡（localStorage），換裝置不會同步；點「從共用試算表載入」可以把試算表第 8 列開始的品項讀進來（試算表要先設為「知道連結的人都可以檢視」，不然網頁讀不到）。注意：在網頁上新增或改的數量，不會自動寫回試算表，只會存在這台裝置的瀏覽器裡。要寫進共用試算表，請點「匯出 CSV」，把檔案傳給奶茶幫你寫入，或直接在試算表裡再填一次。</p>
-    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表載入</button> <button class="secondary" onclick="exportCSV()">匯出 CSV（貼到試算表用）</button> <span class="muted" id="sheetStatus"></span></p>
+    <p class="muted">雙向同步已開啟：共用資料庫就是上面連結的 Google 試算表。在這個網頁新增、改數量或刪除，會自動寫回試算表；同事在試算表改了，重新整理這個網頁也會讀到新的。瀏覽器裡還會留一份備份，離線時先用備份。</p>
+    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表重新載入</button> <button class="secondary" onclick="exportCSV()">匯出 CSV（備份用）</button> <span class="muted" id="sheetStatus"></span></p>
   </section>
 
   <section class="card">
@@ -101,7 +101,29 @@
 <script>
 const SHEET_ID = '1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzvMJ6Z5qRU7tnt2CDyPkOEuG7bqA0kubCR-w85miFE73bi7p1FD1vxftN0xO8T2UW-wQ/exec';
 const KEY = 'film-inventory-v1';
+let syncedMovementCount = 0;
+let syncTimer = null;
+function setStatus(t){ const el = document.getElementById('sheetStatus'); if (el) el.textContent = t; }
+function toSheetItems(items){
+  return items.map(it => ({ sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, note: it.note || '', updated: new Date().toISOString().slice(0,10) }));
+}
+async function syncToSheet(){
+  if (!API_URL) return;
+  setStatus('同步到試算表中…');
+  try {
+    const newMovements = (state.movements || []).slice(syncedMovementCount).map(m => ({ date: (m.at || '').slice(0,10), sku: (state.items.find(i => i.id === m.itemId) || {}).sku || '', name: m.itemName || '', type: m.delta > 0 ? '入庫' : '出庫', delta: m.delta, after: m.quantityAfter, by: '', note: '' }));
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items: toSheetItems(state.items), movements: newMovements }) });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'sync failed');
+    syncedMovementCount = (state.movements || []).length;
+    setStatus('已同步到共用試算表（' + json.saved + ' 筆）。');
+  } catch (e) {
+    setStatus('同步失敗，資料還在這台瀏覽器裡，網路好一點再按一次重新載入。');
+  }
+}
+function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncToSheet, 800); }
 function exportCSV(){
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [['編號','品名／膜料名稱','膜料種類','厚度 (µm)','寬度 (mm)','每卷長度 (m)','單位','目前庫存 (卷)','','低庫存門檻 (卷)','','備註','最後更新'].map(q).join(',')];
@@ -113,36 +135,35 @@ function exportCSV(){
   document.getElementById('sheetStatus').textContent = '已匯出 ' + state.items.length + ' 筆。把 CSV 檔案傳給奶茶，或在試算表「庫存總表」第 8 列開始貼上，我就幫你寫進試算表。';
 }
 async function loadFromSheet(){
-  const status = document.getElementById('sheetStatus');
-  status.textContent = '載入中…';
+  setStatus('從共用試算表載入中…');
   try {
-    const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent('庫存總表') + '&range=A8:M57';
-    const res = await fetch(url);
+    const res = await fetch(API_URL);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    const rows = (json.table && json.table.rows) || [];
-    let loaded = 0;
-    rows.forEach(r => {
-      const c = (r.c || []).map(x => x ? x.v : '');
-      const name = c[1]; if (!name) return;
-      const it = {
-        id: Date.now() + loaded, name: String(name), sku: String(c[0]||''),
-        category: String(c[2]||''), thicknessUm: parseFloat(c[3])||0,
-        widthMm: parseFloat(c[4])||0, rollLengthM: parseFloat(c[5])||0,
-        quantity: parseInt(c[7],10)||0, lowStockThreshold: parseInt(c[9],10)||0,
-        unit: String(c[6]||'卷'), note: String(c[11]||'')
-      };
-      if (!state.items.some(x => x.name === it.name && x.sku === it.sku)) { state.items.push(it); loaded++; }
-    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'load failed');
+    state.items = (json.items || []).map((it, i) => ({ id: Date.now() + i, sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, note: it.note || '' }));
+    syncedMovementCount = (state.movements || []).length;
     save(); render();
-    status.textContent = loaded ? '已從試算表載入 ' + loaded + ' 筆品項。' : '試算表裡沒有可載入的品項，或品項已在清單裡。';
+    setStatus('已從共用試算表載入 ' + state.items.length + ' 筆品項。');
   } catch (e) {
-    status.textContent = '讀不到試算表：請先把試算表設為「知道連結的人都可以檢視」，或直接在試算表裡編輯。';
+    setStatus('讀不到試算表，現在先用這台瀏覽器裡的備份。');
   }
 }
+async function initSync(){
+  try {
+    const res = await fetch(API_URL);
+    const json = await res.json();
+    const sheetItems = (json.items || []);
+    if (sheetItems.length) {
+      await loadFromSheet();
+    } else if (state.items.length) {
+      // 試算表還是空的，但這台瀏覽器有資料：把本機資料寫回試算表，不要被空表蓋掉
+      await syncToSheet();
+    }
+  } catch (e) { setStatus('現在先用這台瀏覽器裡的備份，稍後會再同步。'); }
+}
 let state = JSON.parse(localStorage.getItem(KEY) || '{"items":[],"movements":[]}');
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); scheduleSync(); }
 function totalMeters(it){ return (it.rollLengthM || 0) * (it.quantity || 0); }
 function statusOf(it){
   if (it.quantity <= 0) return ['缺貨','out'];
@@ -222,6 +243,7 @@ document.getElementById('addForm').addEventListener('submit', e => {
 });
 ['search','filterCategory','onlyLow'].forEach(id => document.getElementById(id).addEventListener('input', render));
 render();
+initSync();
 </script>
 </body>
 </html>
