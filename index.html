@@ -2,110 +2,218 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>膜料管理 — 凹版印刷</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; background: #f6f7f9; color: #222; }
-  header { background: #1f2937; color: #fff; padding: 20px 24px; }
-  header h1 { margin: 0 0 4px; font-size: 24px; }
-  header p { margin: 0; color: #cbd5e1; font-size: 14px; }
-  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 16px 0; }
-  .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
-  .stat b { display: block; font-size: 24px; margin-top: 4px; }
-  .stat span { color: #6b7280; font-size: 13px; }
-  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; overflow: hidden; }
+  button { font-family: inherit; cursor: pointer; border: 0; }
+  input, select, textarea { font-family: inherit; }
+  .app { height: 100dvh; display: flex; flex-direction: column; max-width: 960px; margin: 0 auto; background: #f1f5f9; }
+  header { background: #1f2937; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex: none; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: #cbd5e1; font-size: 12px; }
+  .sync-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; flex: none; }
+  .sync-dot.off { background: #f59e0b; }
+  .icon-btn { margin-left: auto; background: #374151; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 12px 0; }
+  .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .view.active { display: flex; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
+  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 8px; text-align: center; }
+  .stat b { display: block; font-size: 22px; margin-top: 2px; }
+  .stat span { color: #64748b; font-size: 12px; }
+  .stat.active { border-color: #2563eb; background: #eff6ff; }
+  .stat.warn b { color: #d97706; } .stat.bad b { color: #dc2626; }
+  .search-row { display: flex; gap: 8px; margin: 10px 0 8px; flex: none; }
+  .search-row input { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; background: #fff; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; flex: none; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 9px 14px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 14px; color: #334155; }
+  .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .chip.warn.active { background: #d97706; border-color: #d97706; }
+  .chip.bad.active { background: #dc2626; border-color: #dc2626; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+  .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
+  .item.low { border-color: #fcd34d; } .item.out { border-color: #fca5a5; }
+  .item-top { display: flex; align-items: flex-start; gap: 8px; }
+  .item-name { font-size: 17px; font-weight: 700; }
+  .item-spec { color: #64748b; font-size: 13px; margin-top: 3px; }
+  .badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #dcfce7; }
+  .badge.low { background: #fef3c7; } .badge.out { background: #fee2e2; }
+  .item-mid { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .qty { font-size: 26px; font-weight: 800; min-width: 70px; text-align: center; }
+  .qty small { font-size: 13px; font-weight: 400; color: #64748b; }
+  .step { width: 52px; height: 52px; border-radius: 50%; font-size: 26px; background: #e2e8f0; color: #111; flex: none; }
+  .step.plus { background: #2563eb; color: #fff; }
+  .step.minus { background: #fff; border: 2px solid #cbd5e1; }
+  .item-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; padding: 11px; border-radius: 12px; font-size: 15px; background: #e2e8f0; color: #111; }
+  .btn.primary { background: #2563eb; color: #fff; }
+  .btn.danger { background: #fee2e2; color: #dc2626; }
+  .btn.ghost { background: #fff; border: 1px solid #cbd5e1; }
+  .empty { text-align: center; color: #64748b; padding: 32px 16px; background: #fff; border-radius: 16px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; }
   .card h2 { margin: 0 0 12px; font-size: 18px; }
-  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  label { display: block; font-size: 13px; color: #374151; }
-  input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
-  .full { grid-column: 1 / -1; }
-  button { padding: 8px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; font-size: 14px; }
-  button.secondary { background: #e5e7eb; color: #111; }
-  button.danger { background: #dc2626; }
-  button.small { padding: 4px 10px; font-size: 13px; }
-  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .toolbar input, .toolbar select { width: auto; flex: 1; min-width: 140px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dcfce7; }
-  .badge.low { background: #fef3c7; }
-  .badge.out { background: #fee2e2; }
-  .muted { color: #6b7280; font-size: 13px; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 12px; }
+  form label { display: block; font-size: 14px; color: #374151; margin-bottom: 12px; }
+  form input, form textarea { width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; }
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 12px; }
+  .type-grid button { padding: 12px 4px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 15px; }
+  .type-grid button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stepper { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .stepper .step { width: 48px; height: 48px; }
+  .stepper b { flex: 1; text-align: center; font-size: 22px; }
+  .submit { width: 100%; padding: 15px; border-radius: 14px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 700; margin-top: 4px; }
   ul.history { list-style: none; padding: 0; margin: 0; }
-  ul.history li { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
-  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } form { grid-template-columns: 1fr; } table { font-size: 13px; } }
+  ul.history li { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 14px; }
+  .muted { color: #64748b; font-size: 13px; }
+  nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid #e2e8f0; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  nav button { background: none; padding: 8px 2px; font-size: 13px; color: #64748b; border-radius: 10px; }
+  nav button .ic { display: block; font-size: 22px; }
+  nav button.active { color: #2563eb; font-weight: 700; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .modal-box h3 { margin: 0 0 4px; font-size: 19px; }
+  .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .amt-grid button { padding: 14px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 17px; }
+  .amt-grid button.in { background: #dcfce7; } .amt-grid button.out { background: #fee2e2; }
+  .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; display: none; z-index: 20; max-width: 90%; text-align: center; }
+  @media (min-width: 700px) { .modal { align-items: center; } .modal-box { border-radius: 20px; } }
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-  <h1>膜料管理</h1>
-  <p>凹版印刷用膜料庫存 — 簡單版：只管庫存數量和品項</p>
-  <p>共用資料庫：<a href="https://docs.google.com/spreadsheets/d/1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg/edit" style="color:#93c5fd;">開啟共用試算表（Google Sheets）</a></p>
+  <span class="sync-dot" id="syncDot" title="同步狀態"></span>
+  <div><h1>膜料管理</h1><p>凹版印刷 · 雙向同步試算表</p></div>
+  <a class="icon-btn" href="https://docs.google.com/spreadsheets/d/1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg/edit" target="_blank" rel="noopener">試算表 ↗</a>
 </header>
 <main>
-  <div class="stats">
-    <div class="stat"><span>品項數</span><b id="statItems">0</b></div>
-    <div class="stat"><span>總庫存（卷）</span><b id="statQty">0</b></div>
-    <div class="stat"><span>總長度（m）</span><b id="statMeters">0</b></div>
-    <div class="stat"><span>低庫存</span><b id="statLow">0</b></div>
-    <div class="stat"><span>缺貨</span><b id="statOut">0</b></div>
-  </div>
-
-  <section class="card">
-    <h2>＋ 新增品項</h2>
-    <form id="addForm">
-      <label>品名 *<input name="name" required placeholder="例如：BOPP 透明膜"></label>
-      <label>編號<input name="sku" placeholder="例如：BOPP-20-1000"></label>
-      <label>膜料種類
-        <select name="category">
-          <option value="">未指定</option>
-          <option>BOPP</option><option>PET</option><option>CPP</option><option>PE</option>
-          <option>NY</option><option>鋁箔</option><option>珠光膜</option><option>消光膜</option>
-        </select>
-      </label>
-      <label>厚度（µm）<input name="thicknessUm" type="number" min="0" step="0.1" placeholder="20"></label>
-      <label>寬度（mm）<input name="widthMm" type="number" min="0" step="1" placeholder="1000"></label>
-      <label>每卷長度（m）<input name="rollLengthM" type="number" min="0" step="1" placeholder="4000"></label>
-      <label>數量（卷）<input name="quantity" type="number" min="0" step="1" value="0"></label>
-      <label>低庫存門檻（卷）<input name="lowStockThreshold" type="number" min="0" step="1" value="0"></label>
-      <label>單位<input name="unit" value="卷"></label>
-      <label class="full">備註<textarea name="note" rows="2"></textarea></label>
-      <div class="full"><button type="submit">新增品項</button></div>
-    </form>
+  <!-- 庫存 -->
+  <section class="view active" id="view-stock">
+    <div class="stats">
+      <button class="stat" id="statAll" onclick="setFilter('all')"><span>品項數</span><b id="statItems">0</b></button>
+      <button class="stat" onclick="setFilter('all')"><span>總庫存</span><b id="statQty">0</b></button>
+      <button class="stat warn" onclick="setFilter('low')"><span>⚠ 低庫存</span><b id="statLow">0</b></button>
+      <button class="stat bad" onclick="setFilter('out')"><span>✕ 缺貨</span><b id="statOut">0</b></button>
+    </div>
+    <div class="search-row">
+      <input id="search" placeholder="🔍 搜尋品名、編號、種類" inputmode="search">
+      <button class="btn ghost" style="flex:none" onclick="document.getElementById('search').value='';render()">清除</button>
+    </div>
+    <div class="chips" id="catChips"></div>
+    <div class="list" id="itemsList"></div>
   </section>
 
-  <section class="card">
-    <h2>庫存總表</h2>
-    <div class="toolbar">
-      <input id="search" placeholder="搜尋品名、編號、種類">
-      <select id="filterCategory"><option value="">全部種類</option></select>
-      <label><input type="checkbox" id="onlyLow"> 只看低庫存 / 缺貨</label>
+  <!-- 新增 -->
+  <section class="view" id="view-add">
+    <div class="scroll">
+      <div class="card">
+        <h2>＋ 新增品項</h2>
+        <form id="addForm">
+          <label>品名 *<input name="name" required placeholder="例如：BOPP 透明膜"></label>
+          <label>編號<input name="sku" placeholder="例如：BOPP-20-1000"></label>
+          <label>膜料種類（點一下選）</label>
+          <div class="type-grid" id="typeGrid"></div>
+          <input type="hidden" name="category" id="categoryInput" value="">
+          <div class="row2">
+            <label>厚度（µm）<input name="thicknessUm" type="number" min="0" step="0.1" placeholder="20"></label>
+            <label>寬度（mm）<input name="widthMm" type="number" min="0" step="1" placeholder="1000"></label>
+            <label>每卷長度（m）<input name="rollLengthM" type="number" min="0" step="1" placeholder="4000"></label>
+            <label>低庫存門檻（卷）<input name="lowStockThreshold" type="number" min="0" step="1" placeholder="5"></label>
+          </div>
+          <label>數量（卷）</label>
+          <div class="stepper">
+            <button type="button" class="step minus" onclick="formQty(-1)">−</button>
+            <b><span id="formQtyVal">0</span> 卷</b>
+            <button type="button" class="step plus" onclick="formQty(1)">＋</button>
+          </div>
+          <input type="hidden" name="quantity" id="quantityInput" value="0">
+          <label>備註<textarea name="note" rows="2" placeholder="選填"></textarea></label>
+          <button class="submit" type="submit">✓ 加入庫存</button>
+        </form>
+      </div>
     </div>
-    <div style="overflow-x:auto; margin-top:12px;">
-      <table>
-        <thead><tr><th>品項</th><th>規格</th><th>數量</th><th>總長度</th><th>狀態</th><th>操作</th></tr></thead>
-        <tbody id="itemsBody"></tbody>
-      </table>
-    </div>
-    <p class="muted">雙向同步已開啟：共用資料庫就是上面連結的 Google 試算表。在這個網頁新增、改數量或刪除，會自動寫回試算表；同事在試算表改了，重新整理這個網頁也會讀到新的。瀏覽器裡還會留一份備份，離線時先用備份。</p>
-    <p><button class="secondary" onclick="loadFromSheet()">從共用試算表重新載入</button> <button class="secondary" onclick="exportCSV()">匯出 CSV（備份用）</button> <span class="muted" id="sheetStatus"></span></p>
   </section>
 
-  <section class="card">
-    <h2>出入庫紀錄</h2>
-    <ul class="history" id="history"></ul>
+  <!-- 紀錄 -->
+  <section class="view" id="view-history">
+    <div class="chips" id="histChips">
+      <button class="chip active" data-h="all" onclick="setHistFilter('all',this)">全部</button>
+      <button class="chip" data-h="in" onclick="setHistFilter('in',this)">📥 入庫</button>
+      <button class="chip" data-h="out" onclick="setHistFilter('out',this)">📤 出庫</button>
+    </div>
+    <div class="list"><ul class="history" id="history" style="width:100%"></ul></div>
+  </section>
+
+  <!-- 同步 -->
+  <section class="view" id="view-sync">
+    <div class="scroll">
+      <div class="card">
+        <h2>🔄 同步狀態</h2>
+        <p id="sheetStatus" class="muted">雙向同步已開啟：在網頁改，會自動寫回試算表；試算表改了，重新整理網頁也會讀到。</p>
+        <p style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" onclick="loadFromSheet()">↻ 從試算表重新載入</button>
+          <a class="btn" style="text-align:center;text-decoration:none" href="https://docs.google.com/spreadsheets/d/1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg/edit" target="_blank" rel="noopener">📊 開啟共用試算表</a>
+          <button class="btn" onclick="exportCSV()">⬇ 匯出 CSV（備份用）</button>
+        </p>
+        <p class="muted">總長度 = 每卷長度 × 目前庫存。狀態：缺貨是 0 卷，低庫存是庫存 ≤ 門檻。</p>
+      </div>
+    </div>
   </section>
 </main>
+<nav>
+  <button class="active" data-tab="stock" onclick="switchTab('stock',this)"><span class="ic">📦</span>庫存</button>
+  <button data-tab="add" onclick="switchTab('add',this)"><span class="ic">➕</span>新增</button>
+  <button data-tab="history" onclick="switchTab('history',this)"><span class="ic">🧾</span>紀錄</button>
+  <button data-tab="sync" onclick="switchTab('sync',this)"><span class="ic">🔄</span>同步</button>
+</nav>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <h3 id="modalName"></h3>
+    <p class="muted" id="modalSpec"></p>
+    <p style="font-size:18px">目前庫存：<b id="modalQty"></b></p>
+    <div class="amt-grid">
+      <button class="out" onclick="modalAdjust(-10)">−10</button>
+      <button class="out" onclick="modalAdjust(-5)">−5</button>
+      <button class="out" onclick="modalAdjust(-1)">−1</button>
+      <button class="in" onclick="modalAdjust(1)">＋1</button>
+      <button class="in" onclick="modalAdjust(5)">＋5</button>
+      <button class="in" onclick="modalAdjust(10)">＋10</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="modalCustom" type="number" placeholder="自訂數量，例如 20 或 -3" style="flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px">
+      <button class="btn primary" style="flex:none" onclick="modalCustom()">確定</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn danger" onclick="modalDelete()">🗑 刪除品項</button>
+      <button class="btn" onclick="closeModal()">關閉</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
 const SHEET_ID = '1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg';
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzvMJ6Z5qRU7tnt2CDyPkOEuG7bqA0kubCR-w85miFE73bi7p1FD1vxftN0xO8T2UW-wQ/exec';
 const KEY = 'film-inventory-v1';
+const TYPES = ['BOPP','PET','CPP','PE','NY','鋁箔','珠光膜','消光膜'];
 let syncedMovementCount = 0;
 let syncTimer = null;
-function setStatus(t){ const el = document.getElementById('sheetStatus'); if (el) el.textContent = t; }
+let filterMode = 'all';
+let catFilter = '';
+let histFilter = 'all';
+let modalId = null;
+let formQtyVal = 0;
+
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(()=> el.style.display = 'none', 2600); }
+function setStatus(t){ const el = document.getElementById('sheetStatus'); if (el) el.textContent = t; const d = document.getElementById('syncDot'); if (d) d.classList.toggle('off', /失敗|備份/.test(t)); }
 function toSheetItems(items){
   return items.map(it => ({ sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, note: it.note || '', updated: new Date().toISOString().slice(0,10) }));
 }
@@ -120,19 +228,17 @@ async function syncToSheet(){
     syncedMovementCount = (state.movements || []).length;
     setStatus('已同步到共用試算表（' + json.saved + ' 筆）。');
   } catch (e) {
-    setStatus('同步失敗，資料還在這台瀏覽器裡，網路好一點再按一次重新載入。');
+    setStatus('同步失敗，資料還在這台瀏覽器裡，網路好一點再到「同步」頁按一次重新載入。');
   }
 }
 function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncToSheet, 800); }
 function exportCSV(){
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [['編號','品名／膜料名稱','膜料種類','厚度 (µm)','寬度 (mm)','每卷長度 (m)','單位','目前庫存 (卷)','','低庫存門檻 (卷)','','備註','最後更新'].map(q).join(',')];
-  state.items.forEach(it => {
-    lines.push([it.sku, it.name, it.category, it.thicknessUm, it.widthMm, it.rollLengthM, it.unit, it.quantity, '', it.lowStockThreshold, '', it.note, new Date().toISOString().slice(0,10)].map(q).join(','));
-  });
+  state.items.forEach(it => { lines.push([it.sku, it.name, it.category, it.thicknessUm, it.widthMm, it.rollLengthM, it.unit, it.quantity, '', it.lowStockThreshold, '', it.note, new Date().toISOString().slice(0,10)].map(q).join(',')); });
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'film-inventory.csv'; a.click(); URL.revokeObjectURL(a.href);
-  document.getElementById('sheetStatus').textContent = '已匯出 ' + state.items.length + ' 筆。把 CSV 檔案傳給奶茶，或在試算表「庫存總表」第 8 列開始貼上，我就幫你寫進試算表。';
+  toast('已匯出 ' + state.items.length + ' 筆 CSV');
 }
 async function loadFromSheet(){
   setStatus('從共用試算表載入中…');
@@ -145,6 +251,7 @@ async function loadFromSheet(){
     syncedMovementCount = (state.movements || []).length;
     save(); render();
     setStatus('已從共用試算表載入 ' + state.items.length + ' 筆品項。');
+    toast('已載入 ' + state.items.length + ' 筆');
   } catch (e) {
     setStatus('讀不到試算表，現在先用這台瀏覽器裡的備份。');
   }
@@ -154,12 +261,8 @@ async function initSync(){
     const res = await fetch(API_URL);
     const json = await res.json();
     const sheetItems = (json.items || []);
-    if (sheetItems.length) {
-      await loadFromSheet();
-    } else if (state.items.length) {
-      // 試算表還是空的，但這台瀏覽器有資料：把本機資料寫回試算表，不要被空表蓋掉
-      await syncToSheet();
-    }
+    if (sheetItems.length) { await loadFromSheet(); }
+    else if (state.items.length) { await syncToSheet(); }
   } catch (e) { setStatus('現在先用這台瀏覽器裡的備份，稍後會再同步。'); }
 }
 let state = JSON.parse(localStorage.getItem(KEY) || '{"items":[],"movements":[]}');
@@ -170,63 +273,79 @@ function statusOf(it){
   if (it.lowStockThreshold > 0 && it.quantity <= it.lowStockThreshold) return ['低庫存','low'];
   return ['正常',''];
 }
+function switchTab(name, btn){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  (btn || document.querySelector('nav button[data-tab="' + name + '"]')).classList.add('active');
+}
+function setFilter(mode){ filterMode = mode; render(); }
+function setHistFilter(mode, btn){ histFilter = mode; document.querySelectorAll('#histChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); render(); }
+function setCat(cat){ catFilter = cat; render(); }
+function formQty(d){ formQtyVal = Math.max(0, formQtyVal + d); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
+function selectType(t, btn){ document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
-  const cat = document.getElementById('filterCategory').value;
-  const onlyLow = document.getElementById('onlyLow').checked;
   const cats = [...new Set(state.items.map(i => i.category).filter(Boolean))];
-  const sel = document.getElementById('filterCategory');
-  sel.innerHTML = '<option value="">全部種類</option>' + cats.map(c => `<option ${c===cat?'selected':''}>${c}</option>`).join('');
+  document.getElementById('catChips').innerHTML = '<button class="chip' + (catFilter === '' ? ' active' : '') + '" onclick="setCat(\'\')">全部種類</button>' + cats.map(c => '<button class="chip' + (catFilter === c ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</button>').join('');
   let items = state.items.filter(it => {
-    if (q && !(it.name+' '+(it.sku||'')+' '+(it.category||'')).toLowerCase().includes(q)) return false;
-    if (cat && it.category !== cat) return false;
-    if (onlyLow && statusOf(it)[0] === '正常') return false;
+    if (q && !(it.name + ' ' + (it.sku || '') + ' ' + (it.category || '')).toLowerCase().includes(q)) return false;
+    if (catFilter && it.category !== catFilter) return false;
+    if (filterMode === 'low' && statusOf(it)[0] !== '低庫存') return false;
+    if (filterMode === 'out' && statusOf(it)[0] !== '缺貨') return false;
     return true;
   });
   document.getElementById('statItems').textContent = state.items.length;
   document.getElementById('statQty').textContent = state.items.reduce((s,i)=>s+i.quantity,0);
-  document.getElementById('statMeters').textContent = state.items.reduce((s,i)=>s+totalMeters(i),0).toLocaleString();
   document.getElementById('statLow').textContent = state.items.filter(i=>statusOf(i)[0]==='低庫存').length;
   document.getElementById('statOut').textContent = state.items.filter(i=>statusOf(i)[0]==='缺貨').length;
-  document.getElementById('itemsBody').innerHTML = items.map(it => {
+  document.getElementById('statAll').classList.toggle('active', filterMode === 'all');
+  const list = document.getElementById('itemsList');
+  list.innerHTML = items.map(it => {
     const [label, cls] = statusOf(it);
-    const spec = [it.category, it.thicknessUm?it.thicknessUm+'µm':'', it.widthMm?it.widthMm+'mm':'', it.rollLengthM?it.rollLengthM+'m/卷':''].filter(Boolean).join(' · ') || '—';
-    return `<tr>
-      <td><b>${it.name}</b><br><span class="muted">${it.sku||''} ${it.note||''}</span></td>
-      <td>${spec}</td>
-      <td><b>${it.quantity}</b> ${it.unit||'卷'}</td>
-      <td>${totalMeters(it).toLocaleString()} m</td>
-      <td><span class="badge ${cls}">${label}</span></td>
-      <td>
-        <button class="small secondary" onclick="adjust(${it.id},-1)">−1</button>
-        <button class="small secondary" onclick="adjust(${it.id},1)">＋1</button>
-        <button class="small" onclick="adjustPrompt(${it.id})">調整</button>
-        <button class="small danger" onclick="removeItem(${it.id})">刪除</button>
-      </td></tr>`;
-  }).join('') || '<tr><td colspan="6" class="muted">還沒有品項，從上方「新增品項」開始。</td></tr>';
-  document.getElementById('history').innerHTML = state.movements.slice().reverse().map(m =>
-    `<li>${new Date(m.at).toLocaleString('zh-TW')} — ${m.itemName} ${m.delta>0?'入庫':'出庫'} ${Math.abs(m.delta)} 卷，異動後 ${m.quantityAfter} 卷</li>`
+    const spec = [it.category, it.thicknessUm ? it.thicknessUm + 'µm' : '', it.widthMm ? it.widthMm + 'mm' : '', it.rollLengthM ? it.rollLengthM + 'm/卷' : ''].filter(Boolean).join(' · ') || '—';
+    return '<div class="item ' + cls + '">' +
+      '<div class="item-top"><div style="flex:1;min-width:0"><div class="item-name">' + it.name + '</div><div class="item-spec">' + spec + ' · 總長 ' + totalMeters(it).toLocaleString() + ' m' + (it.sku ? ' · ' + it.sku : '') + (it.note ? ' · ' + it.note : '') + '</div></div><span class="badge ' + cls + '">' + label + '</span></div>' +
+      '<div class="item-mid"><button class="step minus" onclick="adjust(' + it.id + ',-1)">−</button><div class="qty">' + it.quantity + ' <small>' + (it.unit || '卷') + '</small></div><button class="step plus" onclick="adjust(' + it.id + ',1)">＋</button><div style="flex:1"></div><button class="btn" style="flex:none" onclick="openModal(' + it.id + ')">調整 / 刪除</button></div>' +
+      '</div>';
+  }).join('') || '<div class="empty">還沒有品項<br>點下方「➕ 新增」開始，第一筆就會同步到試算表。</div>';
+  const hist = state.movements.slice().reverse().filter(m => histFilter === 'all' || (histFilter === 'in' ? m.delta > 0 : m.delta < 0));
+  document.getElementById('history').innerHTML = hist.map(m =>
+    '<li>' + new Date(m.at).toLocaleString('zh-TW') + ' — ' + m.itemName + ' ' + (m.delta > 0 ? '📥 入庫' : '📤 出庫') + ' ' + Math.abs(m.delta) + ' 卷，異動後 ' + m.quantityAfter + ' 卷</li>'
   ).join('') || '<li class="muted">還沒有出入庫紀錄。</li>';
 }
 function adjust(id, delta){
   const it = state.items.find(i=>i.id===id); if(!it) return;
-  if (it.quantity + delta < 0){ alert('庫存不足：目前只有 ' + it.quantity + ' 卷，無法出庫 ' + Math.abs(delta) + ' 卷。'); return; }
+  if (it.quantity + delta < 0){ toast('庫存不足：目前只有 ' + it.quantity + ' 卷'); return; }
   it.quantity += delta;
   state.movements.push({at:new Date().toISOString(), itemId:id, itemName:it.name, delta, quantityAfter:it.quantity});
   save(); render();
+  toast((delta > 0 ? '入庫 +' : '出庫 ') + delta + ' 卷 · ' + it.name);
 }
-function adjustPrompt(id){
-  const v = prompt('輸入異動數量，正數是入庫、負數是出庫，例如 10 或 -2：');
-  if (v === null) return;
-  const d = parseInt(v, 10);
-  if (isNaN(d) || d === 0){ alert('請輸入非零整數。'); return; }
-  adjust(id, d);
+function openModal(id){
+  const it = state.items.find(i=>i.id===id); if(!it) return;
+  modalId = id;
+  document.getElementById('modalName').textContent = it.name;
+  document.getElementById('modalSpec').textContent = [it.category, it.thicknessUm ? it.thicknessUm + 'µm' : '', it.widthMm ? it.widthMm + 'mm' : '', it.rollLengthM ? it.rollLengthM + 'm/卷' : ''].filter(Boolean).join(' · ');
+  document.getElementById('modalQty').textContent = it.quantity + ' ' + (it.unit || '卷');
+  document.getElementById('modalCustom').value = '';
+  document.getElementById('modal').classList.add('open');
 }
-function removeItem(id){
-  if (!confirm('確定要刪除這個品項嗎？出入庫紀錄會保留。')) return;
-  state.items = state.items.filter(i=>i.id!==id);
-  save(); render();
+function closeModal(){ document.getElementById('modal').classList.remove('open'); modalId = null; }
+function modalAdjust(d){ if (modalId === null) return; const id = modalId; closeModal(); adjust(id, d); }
+function modalCustom(){
+  const v = parseInt(document.getElementById('modalCustom').value, 10);
+  if (isNaN(v) || v === 0){ toast('請輸入非零整數'); return; }
+  const id = modalId; closeModal(); adjust(id, v);
 }
+function modalDelete(){
+  if (modalId === null) return;
+  const it = state.items.find(i=>i.id===modalId);
+  state.items = state.items.filter(i=>i.id!==modalId);
+  closeModal(); save(); render();
+  toast('已刪除 ' + (it ? it.name : ''));
+}
+document.getElementById('typeGrid').innerHTML = TYPES.map(t => '<button type="button" onclick="selectType(\'' + t + '\',this)">' + t + '</button>').join('');
 document.getElementById('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target);
@@ -235,13 +354,16 @@ document.getElementById('addForm').addEventListener('submit', e => {
     category: f.get('category')||'', thicknessUm: parseFloat(f.get('thicknessUm'))||0,
     widthMm: parseFloat(f.get('widthMm'))||0, rollLengthM: parseFloat(f.get('rollLengthM'))||0,
     quantity: parseInt(f.get('quantity'),10)||0, lowStockThreshold: parseInt(f.get('lowStockThreshold'),10)||0,
-    unit: f.get('unit')||'卷', note: (f.get('note')||'').trim()
+    unit: '卷', note: (f.get('note')||'').trim()
   };
+  if (!it.name){ toast('請先填品名'); return; }
   state.items.push(it);
   if (it.quantity > 0) state.movements.push({at:new Date().toISOString(), itemId:it.id, itemName:it.name, delta:it.quantity, quantityAfter:it.quantity});
-  save(); e.target.reset(); e.target.unit.value='卷'; render();
+  save(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0'; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); render();
+  toast('已加入 ' + it.name + '，正在同步到試算表');
+  switchTab('stock');
 });
-['search','filterCategory','onlyLow'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.getElementById('search').addEventListener('input', render);
 render();
 initSync();
 </script>
