@@ -102,7 +102,7 @@
       <button class="stat bad" onclick="setFilter('out')"><span>✕ 缺貨</span><b id="statOut">0</b></button>
     </div>
     <div class="search-row">
-      <input id="search" placeholder="🔍 搜尋品名、編號、種類" inputmode="search">
+      <input id="search" placeholder="🔍 搜尋膜料種類、規格" inputmode="search">
       <button class="btn ghost" style="flex:none" onclick="document.getElementById('search').value='';render()">清除</button>
     </div>
     <div class="chips" id="catChips"></div>
@@ -115,16 +115,22 @@
       <div class="card">
         <h2>＋ 新增品項</h2>
         <form id="addForm">
-          <label>品名 *<input name="name" required placeholder="例如：BOPP 透明膜"></label>
-          <label>編號<input name="sku" placeholder="例如：BOPP-20-1000"></label>
           <label>膜料種類（點一下選）</label>
           <div class="type-grid" id="typeGrid"></div>
           <input type="hidden" name="category" id="categoryInput" value="">
+          <label>厚度（µm，點一下選）</label>
+          <div class="type-grid" id="thickGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+          <input type="hidden" name="thicknessUm" id="thicknessInput" value="">
+          <label>寬度（mm，點一下選）</label>
+          <div class="type-grid" id="widthGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+          <input type="hidden" name="widthMm" id="widthInput" value="">
+          <label>每卷長度（m，點一下選）</label>
+          <div class="type-grid" id="lengthGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+          <input type="hidden" name="rollLengthM" id="lengthInput" value="">
+          <label id="lengthOtherLabel" style="display:none">其他長度（m）<input id="lengthOther" type="number" min="0" step="1" placeholder="例如：8000"></label>
           <div class="row2">
-            <label>厚度（µm）<input name="thicknessUm" type="number" min="0" step="0.1" placeholder="20"></label>
-            <label>寬度（mm）<input name="widthMm" type="number" min="0" step="1" placeholder="1000"></label>
-            <label>每卷長度（m）<input name="rollLengthM" type="number" min="0" step="1" placeholder="4000"></label>
             <label>低庫存門檻（卷）<input name="lowStockThreshold" type="number" min="0" step="1" placeholder="5"></label>
+            <label>單位<input name="unit" value="卷"></label>
           </div>
           <label>數量（卷）</label>
           <div class="stepper">
@@ -203,7 +209,11 @@
 const SHEET_ID = '1GIEhJEAvw0LmdGgBa8xoYRLdQzjN3L_ILpc28u064tg';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzvMJ6Z5qRU7tnt2CDyPkOEuG7bqA0kubCR-w85miFE73bi7p1FD1vxftN0xO8T2UW-wQ/exec';
 const KEY = 'film-inventory-v1';
-const TYPES = ['BOPP','PET','CPP','PE','NY','鋁箔','珠光膜','消光膜'];
+const TYPES = ['PET','OPP','NY','MOP','KPET','KOP','MKOP','KNY','三氧化二鋁','SNY'];
+const THICKNESSES = [12,14,15,17,20,23,25,40];
+const WIDTHS = []; for (let w = 400; w <= 840; w += 20) WIDTHS.push(w);
+const LENGTHS = [3000,4000,6000,12000,'其他'];
+let selType = '', selThick = '', selWidth = '', selLength = '';
 let syncedMovementCount = 0;
 let syncTimer = null;
 let filterMode = 'all';
@@ -283,7 +293,16 @@ function setFilter(mode){ filterMode = mode; render(); }
 function setHistFilter(mode, btn){ histFilter = mode; document.querySelectorAll('#histChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); render(); }
 function setCat(cat){ catFilter = cat; render(); }
 function formQty(d){ formQtyVal = Math.max(0, formQtyVal + d); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
-function selectType(t, btn){ document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectType(t, btn){ selType = t; document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectThick(v, btn){ selThick = v; document.getElementById('thicknessInput').value = v; document.querySelectorAll('#thickGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectWidth(v, btn){ selWidth = v; document.getElementById('widthInput').value = v; document.querySelectorAll('#widthGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function selectLength(v, btn){
+  selLength = v; document.querySelectorAll('#lengthGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  const other = v === '其他';
+  document.getElementById('lengthOtherLabel').style.display = other ? 'block' : 'none';
+  document.getElementById('lengthInput').value = other ? '' : v;
+  if (!other) document.getElementById('lengthOther').value = '';
+}
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
   const cats = [...new Set(state.items.map(i => i.category).filter(Boolean))];
@@ -346,20 +365,33 @@ function modalDelete(){
   toast('已刪除 ' + (it ? it.name : ''));
 }
 document.getElementById('typeGrid').innerHTML = TYPES.map(t => '<button type="button" onclick="selectType(\'' + t + '\',this)">' + t + '</button>').join('');
+document.getElementById('thickGrid').innerHTML = THICKNESSES.map(v => '<button type="button" onclick="selectThick(' + v + ',this)">' + v + '</button>').join('');
+document.getElementById('widthGrid').innerHTML = WIDTHS.map(v => '<button type="button" onclick="selectWidth(' + v + ',this)">' + v + '</button>').join('');
+document.getElementById('lengthGrid').innerHTML = LENGTHS.map(v => '<button type="button" onclick="selectLength(' + (v === '其他' ? '\'其他\'' : v) + ',this)">' + v + '</button>').join('');
+document.getElementById('lengthOther').addEventListener('input', e => { document.getElementById('lengthInput').value = e.target.value; });
 document.getElementById('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target);
+  const lengthVal = parseFloat(document.getElementById('lengthInput').value) || 0;
+  if (!selType){ toast('請先點選膜料種類'); return; }
+  if (!selThick){ toast('請先點選厚度'); return; }
+  if (!selWidth){ toast('請先點選寬度'); return; }
+  if (!lengthVal){ toast('請先點選長度，選「其他」要手動輸入'); return; }
+  const name = selType + ' ' + selThick + 'µm ' + selWidth + 'mm ' + lengthVal + 'm';
   const it = {
-    id: Date.now(), name: f.get('name').trim(), sku: (f.get('sku')||'').trim(),
-    category: f.get('category')||'', thicknessUm: parseFloat(f.get('thicknessUm'))||0,
-    widthMm: parseFloat(f.get('widthMm'))||0, rollLengthM: parseFloat(f.get('rollLengthM'))||0,
+    id: Date.now(), name: name, sku: selType + '-' + selThick + '-' + selWidth + '-' + lengthVal,
+    category: selType, thicknessUm: parseFloat(selThick) || 0,
+    widthMm: parseFloat(selWidth) || 0, rollLengthM: lengthVal,
     quantity: parseInt(f.get('quantity'),10)||0, lowStockThreshold: parseInt(f.get('lowStockThreshold'),10)||0,
-    unit: '卷', note: (f.get('note')||'').trim()
+    unit: f.get('unit') || '卷', note: (f.get('note')||'').trim()
   };
-  if (!it.name){ toast('請先填品名'); return; }
   state.items.push(it);
   if (it.quantity > 0) state.movements.push({at:new Date().toISOString(), itemId:it.id, itemName:it.name, delta:it.quantity, quantityAfter:it.quantity});
-  save(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0'; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); render();
+  save(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0';
+  selType = ''; selThick = ''; selWidth = ''; selLength = '';
+  document.querySelectorAll('#typeGrid button, #thickGrid button, #widthGrid button, #lengthGrid button').forEach(b => b.classList.remove('active'));
+  document.getElementById('lengthOtherLabel').style.display = 'none';
+  render();
   toast('已加入 ' + it.name + '，正在同步到試算表');
   switchTab('stock');
 });
