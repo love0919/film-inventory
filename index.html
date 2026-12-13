@@ -96,7 +96,7 @@
   .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
   .amt-grid button { padding: 14px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 17px; }
   .amt-grid button.in { background: #dcfce7; } .amt-grid button.out { background: #fee2e2; }
-  .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; display: none; z-index: 20; max-width: 90%; text-align: center; }
+  .toast { position: fixed; left: 50%; top: 68px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 20; max-width: 90%; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
   .toast button { background: #fbbf24; color: #111; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; margin-left: 8px; }
   .qty-btn { background: none; padding: 4px 6px; border-radius: 12px; }
   .qty-btn:active { background: #e2e8f0; }
@@ -296,7 +296,7 @@ let modalId = null;
 let formQtyVal = 0;
 
 let lastDeleted = null;
-function toast(t, actionLabel, actionFn){ const el = document.getElementById('toast'); el.innerHTML = ''; el.appendChild(document.createTextNode(t)); if (actionLabel && actionFn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = actionLabel; b.onclick = () => { el.style.display = 'none'; clearTimeout(el._t); actionFn(); }; el.appendChild(b); } el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(()=> el.style.display = 'none', 8000); }
+function toast(t, actionLabel, actionFn){ const el = document.getElementById('toast'); el.innerHTML = ''; el.appendChild(document.createTextNode(t)); if (actionLabel && actionFn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = actionLabel; b.onclick = () => { el.style.display = 'none'; clearTimeout(el._t); actionFn(); }; el.appendChild(b); } el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(()=> el.style.display = 'none', actionLabel ? 8000 : 2500); }
 function undoDelete(){ if (!lastDeleted) return; const d = lastDeleted; lastDeleted = null; state.items.splice(d.index, 0, d.item); state.movements = d.movements; save(); render(); toast('已復原 ' + d.item.name); }
 function setStatus(t){ const el = document.getElementById('sheetStatus'); if (el) el.textContent = t; const d = document.getElementById('syncDot'); if (d) d.classList.toggle('off', /失敗|備份/.test(t)); }
 function sheetNote(it){ const v = it.vendor ? '廠商：' + it.vendor : ''; return v && it.note ? v + '；' + it.note : (v || it.note || ''); }
