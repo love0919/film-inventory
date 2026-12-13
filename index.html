@@ -21,31 +21,35 @@
   .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
   .view.active { display: flex; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
-  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 8px; text-align: center; }
-  .stat b { display: block; font-size: 22px; margin-top: 2px; }
+  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 8px; text-align: center; }
+  .stat b { display: block; font-size: 19px; margin-top: 0; }
   .stat span { color: #64748b; font-size: 12px; }
   .stat.active { border-color: #2563eb; background: #eff6ff; }
   .stat.warn b { color: #d97706; } .stat.bad b { color: #dc2626; }
   .search-row { display: flex; gap: 8px; margin: 10px 0 8px; flex: none; }
-  .search-row input { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; background: #fff; }
+  .search-row input { flex: 1; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 15px; background: #fff; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; flex: none; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; padding: 9px 14px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 14px; color: #334155; }
+  .chip { flex: none; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; }
   .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
   .chip.warn.active { background: #d97706; border-color: #d97706; }
   .chip.bad.active { background: #dc2626; border-color: #dc2626; }
-  .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
-  .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+  .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
   .item.low { border-color: #fcd34d; } .item.out { border-color: #fca5a5; }
   .item-top { display: flex; align-items: flex-start; gap: 8px; }
-  .item-name { font-size: 17px; font-weight: 700; }
-  .item-spec { color: #64748b; font-size: 13px; margin-top: 3px; }
-  .badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #dcfce7; }
+  .item-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-spec { color: #64748b; font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: #dcfce7; }
   .badge.low { background: #fef3c7; } .badge.out { background: #fee2e2; }
-  .item-mid { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-  .qty { font-size: 26px; font-weight: 800; min-width: 70px; text-align: center; }
-  .qty small { font-size: 13px; font-weight: 400; color: #64748b; }
-  .step { width: 52px; height: 52px; border-radius: 50%; font-size: 26px; background: #e2e8f0; color: #111; flex: none; }
+  .item-mid { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .qty { font-size: 20px; font-weight: 800; min-width: 52px; text-align: center; }
+  .qty small { font-size: 12px; font-weight: 400; color: #64748b; }
+  .step { width: 38px; height: 38px; border-radius: 50%; font-size: 22px; background: #e2e8f0; color: #111; flex: none; }
+  .item .step { width: 34px; height: 34px; font-size: 20px; }
+  .item .qty { font-size: 19px; min-width: 44px; }
+  .item .qty-btn { padding: 2px 4px; }
+  .item .qty-hint { display: none; }
   .step.plus { background: #2563eb; color: #fff; }
   .step.minus { background: #fff; border: 2px solid #cbd5e1; }
   .item-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -117,7 +121,7 @@
 </header>
 <main>
   <!-- 庫存 -->
-  <section class="view active" id="view-stock">
+  <section class="view" id="view-stock">
     <div class="stats" style="grid-template-columns:repeat(3,1fr)">
       <button class="stat" id="statAll" onclick="setFilter('all')"><span>品項數</span><b id="statItems">0</b></button>
       <button class="stat" onclick="setFilter('all')"><span>總庫存</span><b id="statQty">0</b></button>
@@ -132,7 +136,7 @@
   </section>
 
   <!-- 新增 -->
-  <section class="view" id="view-add">
+  <section class="view active" id="view-add">
     <div class="steps" id="addSteps">
       <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">① 廠商·種類</button>
       <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">② 規格</button>
@@ -214,8 +218,8 @@
   </section>
 </main>
 <nav>
-  <button class="active" data-tab="stock" onclick="switchTab('stock',this)"><span class="ic">📦</span>庫存</button>
-  <button data-tab="add" onclick="switchTab('add',this)"><span class="ic">➕</span>新增</button>
+  <button data-tab="stock" onclick="switchTab('stock',this)"><span class="ic">📦</span>庫存</button>
+  <button class="active" data-tab="add" onclick="switchTab('add',this)"><span class="ic">➕</span>新增</button>
   <button data-tab="history" onclick="switchTab('history',this)"><span class="ic">🧾</span>紀錄</button>
   <button data-tab="sync" onclick="switchTab('sync',this)"><span class="ic">🔄</span>同步</button>
 </nav>
@@ -450,8 +454,8 @@ function render(){
     const [label, cls] = statusOf(it);
     const spec = [it.vendor ? '廠商：' + it.vendor : '', it.category, it.thicknessUm ? it.thicknessUm + 'µm' : '', it.widthMm ? it.widthMm + 'mm' : '', it.rollLengthM ? it.rollLengthM + 'm/卷' : ''].filter(Boolean).join(' · ') || '—';
     return '<div class="item ' + cls + '">' +
-      '<div class="item-top"><div style="flex:1;min-width:0"><div class="item-name">' + it.name + '</div><div class="item-spec">' + spec + ' · 總長 ' + totalMeters(it).toLocaleString() + ' m' + (it.sku ? ' · ' + it.sku : '') + (it.note ? ' · ' + it.note : '') + '</div></div><span class="badge ' + cls + '">' + label + '</span></div>' +
-      '<div class="item-mid"><button class="step minus" onclick="adjust(' + it.id + ',-1)">−</button><button class="qty-btn" onclick="openModal(' + it.id + ')"><div class="qty">' + it.quantity + ' <small>' + (it.unit || '卷') + '</small></div><div class="qty-hint">點數字輸數量</div></button><button class="step plus" onclick="adjust(' + it.id + ',1)">＋</button><div style="flex:1"></div><button class="btn" style="flex:none" onclick="openModal(' + it.id + ')">調整 / 刪除</button></div>' +
+      '<div style="flex:1;min-width:0" onclick="openModal(' + it.id + ')"><div class="item-name">' + it.name + ' <span class="badge ' + cls + '">' + label + '</span></div><div class="item-spec">' + spec + ' · 總長 ' + totalMeters(it).toLocaleString() + ' m' + (it.note ? ' · ' + it.note : '') + '</div></div>' +
+      '<button class="step minus" onclick="adjust(' + it.id + ',-1)">−</button><button class="qty-btn" onclick="openModal(' + it.id + ')"><div class="qty">' + it.quantity + ' <small>' + (it.unit || '卷') + '</small></div></button><button class="step plus" onclick="adjust(' + it.id + ',1)">＋</button>' +
       '</div>';
   }).join('') || '<div class="empty">還沒有品項<br>點下方「➕ 新增」開始，第一筆就會同步到試算表。</div>';
   const hist = state.movements.slice().reverse().filter(m => histFilter === 'all' || (histFilter === 'in' ? m.delta > 0 : m.delta < 0));
@@ -533,7 +537,6 @@ document.getElementById('addForm').addEventListener('submit', e => {
     updateStepTabs();
     render();
     toast('已有相同品項，已合併：' + name + '（' + selVendor + '）' + before + ' 卷 → ' + dup.quantity + ' 卷');
-    switchTab('stock');
     return;
   }
   state.items.push(it);
@@ -546,7 +549,6 @@ document.getElementById('addForm').addEventListener('submit', e => {
   updateStepTabs();
   render();
   toast('已加入 ' + it.name + '，正在同步到試算表');
-  switchTab('stock');
 });
 document.getElementById('search').addEventListener('input', render);
 restoreLastSpec();
