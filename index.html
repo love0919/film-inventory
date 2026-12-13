@@ -299,7 +299,15 @@ function sheetNote(it){ const v = it.vendor ? '廠商：' + it.vendor : ''; retu
 function parseSheetNote(note){
   const s = String(note || '');
   if (s.startsWith('廠商：')) { const rest = s.slice(3); const i = rest.indexOf('；'); return i >= 0 ? { vendor: rest.slice(0, i), note: rest.slice(i + 1) } : { vendor: rest, note: '' }; }
+  if (VENDORS.includes(s)) return { vendor: s, note: '' };
   return { vendor: '', note: s };
+}
+// 重複品項自動合併：同規格（種類、厚度、寬度、長度）且同廠商才算同一品項，數量直接相加，不再開新行。
+function mergeKey(it){ return [it.sku || '', it.category || '', it.thicknessUm || 0, it.widthMm || 0, it.rollLengthM || 0, it.vendor || ''].join('|'); }
+function mergeDuplicateItems(items){
+  const seen = new Map(); const out = [];
+  items.forEach(it => { const k = mergeKey(it); if (seen.has(k)) { const ex = seen.get(k); ex.quantity = (ex.quantity || 0) + (it.quantity || 0); if (it.note && ex.note !== it.note) ex.note = [ex.note, it.note].filter(Boolean).join('；'); } else { seen.set(k, it); out.push(it); } });
+  return out;
 }
 function toSheetItems(items){
   return items.map(it => ({ sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, note: sheetNote(it), updated: new Date().toISOString().slice(0,10) }));
@@ -334,7 +342,7 @@ async function loadFromSheet(){
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'load failed');
-    state.items = (json.items || []).map((it, i) => { const p = parseSheetNote(it.note); return { id: Date.now() + i, sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, vendor: p.vendor, note: p.note }; });
+    state.items = mergeDuplicateItems((json.items || []).map((it, i) => { const p = parseSheetNote(it.note); return { id: Date.now() + i, sku: it.sku || '', name: it.name || '', category: it.category || '', thicknessUm: it.thicknessUm || 0, widthMm: it.widthMm || 0, rollLengthM: it.rollLengthM || 0, unit: it.unit || '卷', quantity: it.quantity || 0, lowStockThreshold: it.lowStockThreshold || 0, vendor: p.vendor, note: p.note }; }));
     syncedMovementCount = (state.movements || []).length;
     save(); render();
     setStatus('已從共用試算表載入 ' + state.items.length + ' 筆品項。');
@@ -513,6 +521,21 @@ document.getElementById('addForm').addEventListener('submit', e => {
     quantity: parseInt(f.get('quantity'),10)||0, lowStockThreshold: 0,
     unit: f.get('unit') || '卷', vendor: selVendor, note: (f.get('note')||'').trim()
   };
+  const dup = state.items.find(i => mergeKey(i) === mergeKey(it));
+  if (dup) {
+    const before = dup.quantity || 0;
+    dup.quantity = before + it.quantity;
+    if (it.quantity > 0) state.movements.push({at:new Date().toISOString(), itemId:dup.id, itemName:dup.name, delta:it.quantity, quantityAfter:dup.quantity});
+    save(); saveLastSpec(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0';
+    restoreLastSpec();
+    addStep = 1;
+    document.querySelectorAll('.add-step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === 1));
+    updateStepTabs();
+    render();
+    toast('已有相同品項，已合併：' + name + '（' + selVendor + '）' + before + ' 卷 → ' + dup.quantity + ' 卷');
+    switchTab('stock');
+    return;
+  }
   state.items.push(it);
   if (it.quantity > 0) state.movements.push({at:new Date().toISOString(), itemId:it.id, itemName:it.name, delta:it.quantity, quantityAfter:it.quantity});
   save(); saveLastSpec(); e.target.reset(); formQtyVal = 0; document.getElementById('formQtyVal').textContent = '0'; document.getElementById('quantityInput').value = '0';
