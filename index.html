@@ -29,8 +29,9 @@
   .search-row { display: flex; gap: 8px; margin: 10px 0 8px; flex: none; }
   .search-row input { flex: 1; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 15px; background: #fff; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; flex: none; scrollbar-width: none; }
-  #subChips { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; }
-  #subChips .chip { text-align: center; padding: 8px 4px; }
+  .sub-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; }
+  .sub-grid .chip { text-align: center; padding: 8px 4px; }
+  .filter-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #475569; padding: 2px 0 6px; flex: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; }
   .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
@@ -133,12 +134,10 @@
       <input id="search" placeholder="🔍 搜尋膜料種類、規格" inputmode="search">
       <button class="btn ghost" style="flex:none" onclick="document.getElementById('search').value='';render()">清除</button>
     </div>
-    <div class="chips" id="stockTabs">
-      <button class="chip active" data-stocktab="all" onclick="setStockTab('all')">全部</button>
-      <button class="chip" data-stocktab="vendor" onclick="setStockTab('vendor')">廠商</button>
-      <button class="chip" data-stocktab="cat" onclick="setStockTab('cat')">膜料種類</button>
-    </div>
-    <div class="chips" id="subChips" style="display:none"></div>
+    <div class="filter-head"><span>廠商</span><button class="chip" onclick="clearStockFilter()">全部</button></div>
+    <div class="chips sub-grid" id="vendorChips"></div>
+    <div class="filter-head"><span>膜料種類</span></div>
+    <div class="chips sub-grid" id="catChips"></div>
     <div class="list" id="itemsList"></div>
   </section>
 
@@ -390,7 +389,7 @@ function setFilter(mode){ filterMode = mode; render(); }
 function setHistFilter(mode, btn){ histFilter = mode; document.querySelectorAll('#histChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); render(); }
 function setCat(cat){ catFilter = catFilter === cat ? '' : cat; render(); }
 function setVendor(v){ vendorFilter = vendorFilter === v ? '' : v; render(); }
-function setStockTab(tab){ stockTab = tab; if (tab === 'all') { vendorFilter = ''; catFilter = ''; } render(); }
+function clearStockFilter(){ vendorFilter = ''; catFilter = ''; render(); }
 function formQty(d){ formQtyVal = Math.max(0, formQtyVal + d); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
 function selectType(t, btn){ selType = t; saveLastSpec(); document.getElementById('categoryInput').value = t; document.querySelectorAll('#typeGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
 function selectThick(v, btn){ selThick = v; saveLastSpec(); document.getElementById('thicknessInput').value = v; document.querySelectorAll('#thickGrid button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateStepTabs(); }
@@ -448,15 +447,12 @@ function nextStep(){
 function formQtySet(n){ formQtyVal = Math.max(0, formQtyVal + n); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
-  document.querySelectorAll('#stockTabs .chip').forEach(c => c.classList.toggle('active', c.dataset.stocktab === stockTab));
-  const sub = document.getElementById('subChips');
-  if (stockTab === 'vendor') { sub.style.display = ''; sub.innerHTML = VENDORS.map(v => '<button class="chip' + (vendorFilter === v ? ' active' : '') + '" onclick="setVendor(\'' + v + '\')">' + v + '</button>').join(''); }
-  else if (stockTab === 'cat') { sub.style.display = ''; sub.innerHTML = TYPES.map(c => '<button class="chip' + (catFilter === c ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</button>').join(''); }
-  else { sub.style.display = 'none'; sub.innerHTML = ''; }
+  document.getElementById('vendorChips').innerHTML = VENDORS.map(v => '<button class="chip' + (vendorFilter === v ? ' active' : '') + '" onclick="setVendor(\'' + v + '\')">' + v + '</button>').join('');
+  document.getElementById('catChips').innerHTML = TYPES.map(c => '<button class="chip' + (catFilter === c ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</button>').join('');
   let items = state.items.filter(it => {
     if (q && !(it.name + ' ' + (it.sku || '') + ' ' + (it.category || '') + ' ' + (it.vendor || '')).toLowerCase().includes(q)) return false;
-    if (stockTab === 'vendor' && vendorFilter && it.vendor !== vendorFilter) return false;
-    if (stockTab === 'cat' && catFilter && it.category !== catFilter) return false;
+    if (vendorFilter && it.vendor !== vendorFilter) return false;
+    if (catFilter && it.category !== catFilter) return false;
     if (filterMode === 'out' && statusOf(it)[0] !== '缺貨') return false;
     return true;
   });
