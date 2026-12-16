@@ -115,6 +115,56 @@
   .big-act .in { background: #16a34a; color: #fff; }
   .big-act .out { background: #dc2626; color: #fff; }
   @media (min-width: 700px) { .modal { align-items: center; } .modal-box { border-radius: 20px; } }
+
+  /* ===== 美化主題（2026-12-16） ===== */
+  body { background: linear-gradient(180deg, #e8eff5 0%, #eef3f7 40%, #eef3f7 100%); color: #16283a; }
+  .app { background: transparent; }
+  header { background: linear-gradient(120deg, #0f2a43 0%, #11456b 55%, #0e7490 100%); padding: 10px 14px; box-shadow: 0 4px 16px rgba(15,42,67,.28); }
+  header h1 { font-size: 18px; letter-spacing: .06em; }
+  header p { color: #a8c6dd; }
+  .sync-dot { box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+  .icon-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 6px 12px; font-size: 13px; backdrop-filter: blur(4px); }
+  .stat { border: 0; border-radius: 12px; padding: 5px 6px; box-shadow: 0 2px 8px rgba(15,42,67,.08); }
+  .stat b { font-size: 17px; color: #0f2a43; font-variant-numeric: tabular-nums; }
+  .stat.active { background: linear-gradient(120deg, #e0f2fe, #ccfbf1); box-shadow: inset 0 0 0 1.5px #0e7490, 0 2px 8px rgba(14,116,144,.18); }
+  .search-row input { border: 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,42,67,.08); outline: none; }
+  .search-row input:focus { box-shadow: inset 0 0 0 1.5px #0e7490, 0 2px 8px rgba(14,116,144,.18); }
+  .filter-head { color: #5b7186; letter-spacing: .04em; }
+  .chip { border: 0; background: #fff; color: #33506b; box-shadow: 0 1px 5px rgba(15,42,67,.09); transition: transform .08s ease, background .15s ease; }
+  .chip:active { transform: scale(.95); }
+  .chip.active { background: linear-gradient(120deg, #155e8a, #0e7490); color: #fff; box-shadow: 0 3px 10px rgba(14,116,144,.38); font-weight: 700; }
+  .chip .cnt { background: rgba(15,42,67,.08); border-radius: 999px; padding: 0 5px; opacity: 1; color: #5b7186; font-weight: 600; }
+  .chip.active .cnt { background: rgba(255,255,255,.24); color: #fff; }
+  .item { border: 0; border-radius: 14px; padding: 7px 9px; box-shadow: 0 2px 9px rgba(15,42,67,.08); }
+  .item.out { box-shadow: inset 0 0 0 1.5px #fca5a5, 0 2px 9px rgba(220,38,38,.12); }
+  .item-name { color: #122a42; display: flex; align-items: center; gap: 6px; }
+  .cat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2.5px rgba(15,42,67,.07); }
+  .item-spec { color: #7b8fa3; display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .vendor-tag { background: #e8f1f8; color: #155e8a; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; }
+  .badge.out { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+  .item .qty { color: #0f2a43; font-variant-numeric: tabular-nums; }
+  .step.plus { background: linear-gradient(135deg, #155e8a, #0e7490); box-shadow: 0 3px 9px rgba(14,116,144,.4); }
+  .step.minus { border: 1.5px solid #cbd8e4; color: #33506b; }
+  .step:active { transform: scale(.92); }
+  .empty { border: 1.5px dashed #c3d3e2; box-shadow: none; color: #7b8fa3; }
+  .card { border: 0; border-radius: 16px; box-shadow: 0 3px 14px rgba(15,42,67,.09); }
+  .type-grid button { border: 0; background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,42,67,.09); color: #33506b; font-weight: 600; }
+  .type-grid button.active { background: linear-gradient(120deg, #155e8a, #0e7490); color: #fff; box-shadow: 0 3px 10px rgba(14,116,144,.38); }
+  .step-tab { border: 0; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,42,67,.09); font-weight: 600; }
+  .step-tab.active { background: linear-gradient(120deg, #155e8a, #0e7490); box-shadow: 0 3px 10px rgba(14,116,144,.38); }
+  .step-tab.done { background: #d9f2e4; color: #137547; }
+  .summary { background: linear-gradient(120deg, #e0f2fe, #ccfbf1); border: 0; border-radius: 14px; color: #0f2a43; }
+  .btn { border-radius: 12px; font-weight: 600; }
+  .btn.primary, .submit { background: linear-gradient(120deg, #155e8a, #0e7490); box-shadow: 0 4px 14px rgba(14,116,144,.38); }
+  .btn.ghost { border: 0; box-shadow: 0 1px 6px rgba(15,42,67,.1); color: #33506b; }
+  ul.history li { border: 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,42,67,.07); }
+  nav { border-top: 0; box-shadow: 0 -4px 18px rgba(15,42,67,.1); }
+  nav button { border-radius: 12px; margin: 0 3px; }
+  nav button.active { background: linear-gradient(120deg, #e0f2fe, #ccfbf1); color: #0e7490; }
+  .modal-box { border-radius: 22px 22px 0 0; }
+  .amt-grid button, .quick-amt button { border: 0; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,42,67,.09); }
+  .big-num { border-color: #0e7490; }
+  .toast { background: rgba(15,42,67,.94); border-radius: 999px; padding: 9px 16px; box-shadow: 0 6px 20px rgba(15,42,67,.35); }
 </style>
 </head>
 <body>
@@ -447,6 +497,7 @@ function nextStep(){
   goStep(addStep + 1);
 }
 function formQtySet(n){ formQtyVal = Math.max(0, formQtyVal + n); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
+function catColor(c){ return {PET:'#2563eb',OPP:'#0891b2',NY:'#7c3aed',MOP:'#db2777',KPET:'#ea580c',KOP:'#ca8a04',MKOP:'#65a30d',KNY:'#9333ea','三氧化二鋁':'#0f766e',SNY:'#475569'}[c] || '#94a3b8'; }
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
   document.getElementById('vendorChips').innerHTML = VENDORS.map(v => { const n = state.items.filter(i => i.vendor === v).length; return '<button class="chip' + (vendorFilter === v ? ' active' : '') + (n ? '' : ' zero') + '" onclick="setVendor(\'' + v + '\')">' + v + '<span class="cnt">' + n + '</span></button>'; }).join('');
@@ -465,9 +516,9 @@ function render(){
   const list = document.getElementById('itemsList');
   list.innerHTML = items.map(it => {
     const [label, cls] = statusOf(it);
-    const spec = [it.vendor || '', '總長 ' + totalMeters(it).toLocaleString() + ' m'].filter(Boolean).join(' · ');
+    const spec = (it.vendor ? '<span class="vendor-tag">' + it.vendor + '</span>' : '') + '<span>總長 ' + totalMeters(it).toLocaleString() + ' m</span>';
     return '<div class="item ' + cls + '">' +
-      '<div style="flex:1;min-width:0" onclick="openModal(' + it.id + ')"><div class="item-name">' + it.name + (cls === 'out' ? ' <span class="badge out">缺貨</span>' : '') + '</div><div class="item-spec">' + spec + (it.note ? ' · ' + it.note : '') + '</div></div>' +
+      '<div style="flex:1;min-width:0" onclick="openModal(' + it.id + ')"><div class="item-name"><span class="cat-dot" style="background:' + catColor(it.category) + '"></span>' + it.name + (cls === 'out' ? ' <span class="badge out">缺貨</span>' : '') + '</div><div class="item-spec">' + spec + (it.note ? ' · ' + it.note : '') + '</div></div>' +
       '<button class="step minus" onclick="adjust(' + it.id + ',-1)">−</button><button class="qty-btn" onclick="openModal(' + it.id + ')"><div class="qty">' + it.quantity + ' <small>' + (it.unit || '卷') + '</small></div></button><button class="step plus" onclick="adjust(' + it.id + ',1)">＋</button>' +
       '</div>';
   }).join('') || '<div class="empty">還沒有品項<br>點下方「➕ 新增」開始，第一筆就會同步到試算表。</div>';
