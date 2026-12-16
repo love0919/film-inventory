@@ -11,37 +11,37 @@
   button { font-family: inherit; cursor: pointer; border: 0; }
   input, select, textarea { font-family: inherit; }
   .app { height: 100dvh; display: flex; flex-direction: column; max-width: 960px; margin: 0 auto; background: #f1f5f9; }
-  header { background: #1f2937; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex: none; }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 2px 0 0; color: #cbd5e1; font-size: 12px; }
+  header { background: #1f2937; color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 12px; flex: none; }
+  header h1 { margin: 0; font-size: 17px; }
+  header p { margin: 1px 0 0; color: #cbd5e1; font-size: 11px; }
   .sync-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; flex: none; }
   .sync-dot.off { background: #f59e0b; }
   .icon-btn { margin-left: auto; background: #374151; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14px; text-decoration: none; white-space: nowrap; }
-  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 12px 0; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 10px 0; }
   .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
   .view.active { display: flex; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
-  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 8px; text-align: center; }
-  .stat b { display: block; font-size: 19px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: none; }
+  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 3px 6px; text-align: center; }
+  .stat b { display: inline; font-size: 16px; margin-left: 4px; }
   .stat span { color: #64748b; font-size: 12px; }
   .stat.active { border-color: #2563eb; background: #eff6ff; }
   .stat.warn b { color: #d97706; } .stat.bad b { color: #dc2626; }
-  .search-row { display: flex; gap: 8px; margin: 10px 0 8px; flex: none; }
-  .search-row input { flex: 1; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 15px; background: #fff; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; flex: none; scrollbar-width: none; }
-  .sub-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; }
-  .sub-grid .chip { text-align: center; padding: 8px 4px; }
-  .filter-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #475569; padding: 2px 0 6px; flex: none; }
+  .search-row { display: flex; gap: 6px; margin: 6px 0 4px; flex: none; }
+  .search-row input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; }
+  .chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; flex: none; scrollbar-width: none; }
+  .sub-grid { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; }
+  .sub-grid .chip { text-align: center; padding: 5px 2px; font-size: 13px; white-space: nowrap; }
+  .filter-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: #475569; padding: 1px 0 3px; flex: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; }
   .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
   .chip.warn.active { background: #d97706; border-color: #d97706; }
   .chip.bad.active { background: #dc2626; border-color: #dc2626; }
   .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
-  .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+  .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; }
   .item.low { border-color: #fcd34d; } .item.out { border-color: #fca5a5; }
   .item-top { display: flex; align-items: flex-start; gap: 8px; }
-  .item-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .item-spec { color: #64748b; font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: #dcfce7; }
   .badge.low { background: #fef3c7; } .badge.out { background: #fee2e2; }
@@ -49,8 +49,8 @@
   .qty { font-size: 20px; font-weight: 800; min-width: 52px; text-align: center; }
   .qty small { font-size: 12px; font-weight: 400; color: #64748b; }
   .step { width: 38px; height: 38px; border-radius: 50%; font-size: 22px; background: #e2e8f0; color: #111; flex: none; }
-  .item .step { width: 34px; height: 34px; font-size: 20px; }
-  .item .qty { font-size: 19px; min-width: 44px; }
+  .item .step { width: 32px; height: 32px; font-size: 19px; }
+  .item .qty { font-size: 18px; min-width: 38px; }
   .item .qty-btn { padding: 2px 4px; }
   .item .qty-hint { display: none; }
   .step.plus { background: #2563eb; color: #fff; }
@@ -132,7 +132,7 @@
     </div>
     <div class="search-row">
       <input id="search" placeholder="🔍 搜尋膜料種類、規格" inputmode="search">
-      <button class="btn ghost" style="flex:none" onclick="document.getElementById('search').value='';render()">清除</button>
+      <button class="btn ghost" style="flex:none;padding:7px 12px;font-size:14px" onclick="document.getElementById('search').value='';render()">清除</button>
     </div>
     <div class="filter-head"><span>廠商</span><button class="chip" onclick="clearStockFilter()">全部</button></div>
     <div class="chips sub-grid" id="vendorChips"></div>
@@ -463,9 +463,9 @@ function render(){
   const list = document.getElementById('itemsList');
   list.innerHTML = items.map(it => {
     const [label, cls] = statusOf(it);
-    const spec = [it.vendor ? '廠商：' + it.vendor : '', it.category, it.thicknessUm ? it.thicknessUm + 'µm' : '', it.widthMm ? it.widthMm + 'mm' : '', it.rollLengthM ? it.rollLengthM + 'm/卷' : ''].filter(Boolean).join(' · ') || '—';
+    const spec = [it.vendor || '', '總長 ' + totalMeters(it).toLocaleString() + ' m'].filter(Boolean).join(' · ');
     return '<div class="item ' + cls + '">' +
-      '<div style="flex:1;min-width:0" onclick="openModal(' + it.id + ')"><div class="item-name">' + it.name + ' <span class="badge ' + cls + '">' + label + '</span></div><div class="item-spec">' + spec + ' · 總長 ' + totalMeters(it).toLocaleString() + ' m' + (it.note ? ' · ' + it.note : '') + '</div></div>' +
+      '<div style="flex:1;min-width:0" onclick="openModal(' + it.id + ')"><div class="item-name">' + it.name + (cls === 'out' ? ' <span class="badge out">缺貨</span>' : '') + '</div><div class="item-spec">' + spec + (it.note ? ' · ' + it.note : '') + '</div></div>' +
       '<button class="step minus" onclick="adjust(' + it.id + ',-1)">−</button><button class="qty-btn" onclick="openModal(' + it.id + ')"><div class="qty">' + it.quantity + ' <small>' + (it.unit || '卷') + '</small></div></button><button class="step plus" onclick="adjust(' + it.id + ',1)">＋</button>' +
       '</div>';
   }).join('') || '<div class="empty">還沒有品項<br>點下方「➕ 新增」開始，第一筆就會同步到試算表。</div>';
