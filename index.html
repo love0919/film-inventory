@@ -35,6 +35,8 @@
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; }
   .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .chip .cnt { font-size: 11px; opacity: .65; margin-left: 2px; }
+  .chip.zero { opacity: .45; }
   .chip.warn.active { background: #d97706; border-color: #d97706; }
   .chip.bad.active { background: #dc2626; border-color: #dc2626; }
   .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
@@ -447,8 +449,8 @@ function nextStep(){
 function formQtySet(n){ formQtyVal = Math.max(0, formQtyVal + n); document.getElementById('formQtyVal').textContent = formQtyVal; document.getElementById('quantityInput').value = formQtyVal; }
 function render(){
   const q = (document.getElementById('search').value || '').toLowerCase();
-  document.getElementById('vendorChips').innerHTML = VENDORS.map(v => '<button class="chip' + (vendorFilter === v ? ' active' : '') + '" onclick="setVendor(\'' + v + '\')">' + v + '</button>').join('');
-  document.getElementById('catChips').innerHTML = TYPES.map(c => '<button class="chip' + (catFilter === c ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</button>').join('');
+  document.getElementById('vendorChips').innerHTML = VENDORS.map(v => { const n = state.items.filter(i => i.vendor === v).length; return '<button class="chip' + (vendorFilter === v ? ' active' : '') + (n ? '' : ' zero') + '" onclick="setVendor(\'' + v + '\')">' + v + '<span class="cnt">' + n + '</span></button>'; }).join('');
+  document.getElementById('catChips').innerHTML = TYPES.map(c => { const n = state.items.filter(i => i.category === c).length; return '<button class="chip' + (catFilter === c ? ' active' : '') + (n ? '' : ' zero') + '" onclick="setCat(\'' + c + '\')">' + c + '<span class="cnt">' + n + '</span></button>'; }).join('');
   let items = state.items.filter(it => {
     if (q && !(it.name + ' ' + (it.sku || '') + ' ' + (it.category || '') + ' ' + (it.vendor || '')).toLowerCase().includes(q)) return false;
     if (vendorFilter && it.vendor !== vendorFilter) return false;
